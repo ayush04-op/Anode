@@ -35,6 +35,12 @@ jobs:
       - name: Assemble Debug APK
         run: gradle :app:assembleDebug --stacktrace
 
+      - name: Verify APK Signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          APK=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          "$APKSIGNER" verify --verbose "$APK"
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
