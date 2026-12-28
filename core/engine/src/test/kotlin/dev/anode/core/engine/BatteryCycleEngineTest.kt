@@ -50,6 +50,13 @@ class BatteryCycleEngineTest {
         assertThat(run.screenOnDurationMs).isEqualTo(3_600_000L)
         assertThat(run.activeDrainPercentPerHour).isWithin(0.01).of(10.0)
 
+        // Screen turns off at 1h (ACTION_SCREEN_OFF broadcast)
+        run = engine.onSnapshot(
+            run,
+            snap(tMs = 3_600_000L, realtimeMs = 3_600_000L, uptimeMs = 3_600_000L, level = 90, screenOn = false, deepDoze = true),
+            config,
+        ).activeRun
+
         // 1 hour screen off in deep doze (50 min deep sleep, 10 min awake), 1% drain
         run = engine.onSnapshot(
             run,
