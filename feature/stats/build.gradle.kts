@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "dev.anode.feature.stats"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26
