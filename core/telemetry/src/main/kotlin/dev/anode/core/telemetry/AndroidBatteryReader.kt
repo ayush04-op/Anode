@@ -8,7 +8,6 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
-import com.topjohnwu.superuser.Shell
 import dev.anode.core.engine.BatteryHealthStatus
 import dev.anode.core.engine.ChargePlugType
 import dev.anode.core.engine.RawBatterySnapshot
@@ -150,11 +149,9 @@ class AndroidBatteryReader(private val context: Context) {
                 return file.readText().trim().toLongOrNull()
             }
         }
-        if (Shell.isAppGrantedRoot() == true) {
-            val out = Shell.cmd("cat ${file.absolutePath} 2>/dev/null").exec()
-            if (out.isSuccess) {
-                return out.out.firstOrNull()?.trim()?.toLongOrNull()
-            }
+        if (RootShellHelper.isRootAvailable()) {
+            val out = RootShellHelper.execLines("cat ${file.absolutePath} 2>/dev/null")
+            return out?.firstOrNull()?.trim()?.toLongOrNull()
         }
         return null
     }

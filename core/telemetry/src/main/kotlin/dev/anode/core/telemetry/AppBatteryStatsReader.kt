@@ -4,7 +4,6 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -62,7 +61,7 @@ class AppBatteryStatsReader(private val context: Context) {
     }
 
     suspend fun loadComponentPowerUse(): List<ComponentPowerEntry> = withContext(Dispatchers.IO) {
-        if (Shell.isAppGrantedRoot() != true && !hasDumpPermission()) {
+        if (!RootShellHelper.isRootAvailable() && !hasDumpPermission()) {
             return@withContext emptyList()
         }
         val lines = executeDump("dumpsys batterystats --charged") ?: return@withContext emptyList()
@@ -91,7 +90,7 @@ class AppBatteryStatsReader(private val context: Context) {
     }
 
     private fun tryReadDumpsysAppStats(): List<AppBatteryEntry> {
-        if (Shell.isAppGrantedRoot() != true && !hasDumpPermission()) return emptyList()
+        if (!RootShellHelper.isRootAvailable() && !hasDumpPermission()) return emptyList()
         val lines = executeDump("dumpsys batterystats --charged") ?: return emptyList()
         val pm = context.packageManager
         val regex = Regex("""^\s*Uid\s+([a-zA-Z0-9_]+):\s+([0-9.]+)""")
@@ -125,9 +124,8 @@ class AppBatteryStatsReader(private val context: Context) {
     }
 
     private fun executeDump(cmd: String): List<String>? {
-        if (Shell.isAppGrantedRoot() == true) {
-            val res = Shell.cmd(cmd).exec()
-            if (res.isSuccess) return res.out
+        if (RootShellHelper.isRootAvailable()) {
+            return RootShellHelper.execLines(cmd)
         }
         return null
     }
